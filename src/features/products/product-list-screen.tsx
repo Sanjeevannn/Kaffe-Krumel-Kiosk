@@ -4,13 +4,10 @@ import { useDeferredValue, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronLeft, Search, ShoppingBag } from "lucide-react";
 import { ROUTES } from "@/constants/routes";
-import {
-  getChipsByKind,
-  getProducts,
-  type CatalogProduct,
-} from "@/constants/products";
+import type { CatalogProduct } from "@/constants/products";
 import { KioskHeader } from "@/components/layout";
 import { useCartStore } from "@/stores/cart-store";
+import { useCatalogStore } from "@/stores/catalog-store";
 import { useCheckoutStore } from "@/stores/checkout-store";
 import {
   useMenuStore,
@@ -43,16 +40,26 @@ export function ProductListScreen({
   );
   const deferredQuery = useDeferredValue(query);
 
-  const chips = useMemo(() => getChipsByKind(kind), [kind]);
+  const allChips = useCatalogStore((s) => s.chips);
+  const catalogProducts = useCatalogStore((s) => s.products);
+  const offers = useCatalogStore((s) => s.offers);
+  const fromApi = useCatalogStore((s) => s.fromApi);
+  const catalogLoaded = useCatalogStore((s) => s.loaded);
+  const catalogError = useCatalogStore((s) => s.error);
+  const getCatalog = useCatalogStore((s) => s.getCatalog);
+  const chips = useMemo(
+    () => allChips.filter((chip) => chip.kind === kind),
+    [allChips, kind],
+  );
 
   const products = useMemo(
     () =>
-      getProducts({
+      getCatalog({
         kind,
         subcategoryId: activeChip,
         query: deferredQuery,
       }),
-    [kind, activeChip, deferredQuery],
+    [getCatalog, kind, activeChip, deferredQuery, catalogProducts, offers],
   );
 
   const headline =
@@ -61,7 +68,7 @@ export function ProductListScreen({
   const switchKind = (next: MenuCategoryKind) => {
     setKind(next);
     setSelectedKind(next);
-    const nextChips = getChipsByKind(next);
+    const nextChips = useCatalogStore.getState().getChips(next);
     const nextChip = nextChips[0]?.id ?? "";
     setActiveChip(nextChip);
     setQuery("");
@@ -85,11 +92,14 @@ export function ProductListScreen({
 
     addItem({
       productId: product.id,
+      numericProductId: product.numericId,
+      comboOfferId: product.comboOfferId,
       name: product.name,
       unitPrice: product.price,
       quantity: 1,
       imageUrl: product.imageSrc,
       modifiers: [],
+      source: product.source,
     });
   };
 
@@ -174,6 +184,13 @@ export function ProductListScreen({
         </div>
 
         <div className="mt-[var(--kiosk-gap)] min-h-0 flex-1 overflow-y-auto overscroll-contain pb-3">
+          {catalogLoaded && !fromApi ? (
+            <p className="pb-3 text-center text-[14px] text-neutral-400">
+              {catalogError
+                ? `Showing example menu · ${catalogError}`
+                : "Showing example menu until the kiosk device is signed in."}
+            </p>
+          ) : null}
           {products.length === 0 ? (
             <p className="py-12 text-center text-neutral-500">
               No products found.
@@ -215,15 +232,19 @@ export function ProductListScreen({
         <DrinkCustomizeModal
           product={selectedProduct}
           onClose={() => setSelectedProduct(null)}
-          onAddToCart={({ product, quantity, unitPrice, note, modifiers }) => {
+          onAddToCart={({ product, quantity, unitPrice, sizeId, note, modifiers }) => {
             addItem({
               productId: product.id,
+              numericProductId: product.numericId,
+              comboOfferId: product.comboOfferId,
+              sizeId,
               name: product.name,
               unitPrice,
               quantity,
               imageUrl: product.imageSrc,
               note,
               modifiers,
+              source: product.source,
             });
           }}
         />

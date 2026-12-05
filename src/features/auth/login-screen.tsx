@@ -6,11 +6,15 @@ import { useRouter } from "next/navigation";
 import { Eye, EyeOff } from "lucide-react";
 import { ASSETS } from "@/constants/assets";
 import { ROUTES } from "@/constants/routes";
+import { authService } from "@/services/auth.service";
 import { useAuthStore } from "@/stores/auth-store";
+import { useCatalogStore } from "@/stores/catalog-store";
+import axios from "axios";
 
 export function LoginScreen() {
   const router = useRouter();
   const setSession = useAuthStore((s) => s.setSession);
+  const loadCatalog = useCatalogStore((s) => s.load);
 
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -18,31 +22,30 @@ export function LoginScreen() {
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setError(null);
 
     if (!username.trim() || !password.trim()) {
-      setError("Please enter username and password.");
+      setError("Please enter login ID and password.");
       return;
     }
 
     setSubmitting(true);
-
-    window.setTimeout(() => {
-      setSession({
-        token: `local_${Date.now()}`,
-        expiresAt: new Date(Date.now() + 8 * 60 * 60 * 1000).toISOString(),
-        user: {
-          id: "staff-1",
-          username: username.trim(),
-          displayName: username.trim(),
-          role: "staff",
-        },
-      });
-      setSubmitting(false);
+    try {
+      const session = await authService.login({ username, password });
+      setSession(session);
+      await loadCatalog();
       router.push(ROUTES.home);
-    }, 350);
+    } catch (err) {
+      const message = axios.isAxiosError(err)
+        ? (err.response?.data as { message?: string } | undefined)?.message ||
+          err.message
+        : "Could not sign in.";
+      setError(message);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -87,13 +90,13 @@ export function LoginScreen() {
 
           <label className="mt-6 block">
             <span className="text-[clamp(0.85rem,2cqi,0.95rem)] font-medium text-[#1a1a1a]">
-              Username
+              Login ID
             </span>
             <input
               type="text"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
-              placeholder="example1"
+              placeholder="kiosk-berlin-1"
               autoComplete="username"
               className="mt-2 h-[var(--kiosk-touch)] w-full rounded-[14px] border border-neutral-200 bg-white px-4 text-[clamp(0.9rem,2.1cqi,1rem)] outline-none transition focus:border-[#00562C]"
             />

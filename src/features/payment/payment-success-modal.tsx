@@ -4,11 +4,13 @@ import { Check, X } from "lucide-react";
 import { ModalShell } from "@/components/common/modal-shell";
 
 interface PaymentSuccessModalProps {
+  orderId?: string | null;
   onClose: () => void;
   onNewOrder: () => void;
 }
 
 export function PaymentSuccessModal({
+  orderId,
   onClose,
   onNewOrder,
 }: PaymentSuccessModalProps) {
@@ -36,6 +38,11 @@ export function PaymentSuccessModal({
           <p className="mt-3 text-center text-[17px] text-neutral-600">
             Your order has been placed. Thank you!
           </p>
+          {orderId ? (
+            <p className="mt-2 text-center text-[15px] font-semibold text-[#00562C]">
+              {orderId}
+            </p>
+          ) : null}
         </div>
 
         <button

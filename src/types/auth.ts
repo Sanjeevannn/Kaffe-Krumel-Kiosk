@@ -1,12 +1,14 @@
-export interface StaffUser {
-  id: string;
-  username: string;
-  displayName: string;
-  role: "staff" | "manager" | "admin";
+export interface KioskDevice {
+  deviceId: string;
+  loginId: string;
+  name: string;
+  branchId: number;
+  branch: string;
+  status: string;
 }
 
 export interface AuthSession {
-  user: StaffUser;
-  token: string;
-  expiresAt: string;
+  accessToken: string;
+  refreshToken: string;
+  kiosk: KioskDevice;
 }

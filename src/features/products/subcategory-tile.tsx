@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { CatalogImage } from "@/lib/catalog-image";
 import { cn } from "@/lib/utils";
 
 interface SubcategoryTileProps {
@@ -26,11 +26,11 @@ export function SubcategoryTile({
       )}
     >
       <div className="relative aspect-square w-full overflow-hidden rounded-[calc(var(--kiosk-radius)-4px)] bg-[#f3f1eb]">
-        <Image
+        <CatalogImage
           src={imageSrc}
           alt={label}
-          fill
-          className="object-cover"
+          fallback={imageSrc}
+          className="h-full w-full object-cover"
           sizes="(max-width: 1080px) 40vw, 220px"
         />
       </div>

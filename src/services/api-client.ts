@@ -1,10 +1,12 @@
-import axios from "axios";
+import axios, { type AxiosError, type InternalAxiosRequestConfig } from "axios";
 import { env } from "@/config/env";
+import {
+  clearPersistedSession,
+  getAccessToken,
+  getRefreshToken,
+  setTokens,
+} from "./token-store";
 
-/**
- * Shared Axios instance for kiosk API calls.
- * Interceptors and auth headers can be added when backend is wired.
- */
 export const apiClient = axios.create({
   baseURL: env.apiBaseUrl,
   timeout: 15_000,
@@ -14,10 +16,59 @@ export const apiClient = axios.create({
   },
 });
 
+apiClient.interceptors.request.use((config) => {
+  const token = getAccessToken();
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
+
+let refreshPromise: Promise<string | null> | null = null;
+
+async function refreshAccessToken() {
+  const token = getRefreshToken();
+  if (!token) return null;
+  if (!refreshPromise) {
+    refreshPromise = apiClient
+      .post("/kiosk/auth/refresh", { refreshToken: token })
+      .then((res) => {
+        const next = res.data?.data?.accessToken as string | undefined;
+        if (!next) return null;
+        setTokens(next, token);
+        return next;
+      })
+      .catch(() => {
+        setTokens(null, null);
+        clearPersistedSession();
+        return null;
+      })
+      .finally(() => {
+        refreshPromise = null;
+      });
+  }
+  return refreshPromise;
+}
+
 apiClient.interceptors.response.use(
   (response) => response,
-  (error) => {
-    // Centralized error surface — expand when API contracts exist
-    return Promise.reject(error);
+  async (error: AxiosError) => {
+    const original = error.config as
+      | (InternalAxiosRequestConfig & { _retry?: boolean })
+      | undefined;
+    if (
+      error.response?.status !== 401 ||
+      !original ||
+      original._retry ||
+      original.url?.includes("/kiosk/auth/refresh") ||
+      original.url?.includes("/kiosk/auth/login")
+    ) {
+      return Promise.reject(error);
+    }
+    original._retry = true;
+    const next = await refreshAccessToken();
+    if (!next) return Promise.reject(error);
+    original.headers.Authorization = `Bearer ${next}`;
+    return apiClient(original);
   },
 );

@@ -7,18 +7,12 @@ export interface MenuSubcategory {
   kind: MenuCategoryKind;
 }
 
-/** Subcategories — labels match public image filenames. */
+/** Example subcategories — used until live kiosk categories exist. */
 export const MENU_SUBCATEGORIES: MenuSubcategory[] = [
   {
     id: "hot-drinks",
     label: "Hot drinks",
     imageSrc: encodeURI("/images/categories/Hot drinks.png"),
-    kind: "drinks",
-  },
-  {
-    id: "tea",
-    label: "Tea",
-    imageSrc: encodeURI("/images/categories/Tea.png"),
     kind: "drinks",
   },
   {
@@ -35,6 +29,9 @@ export const MENU_SUBCATEGORIES: MenuSubcategory[] = [
   },
 ];
 
-export function getSubcategoriesByKind(kind: MenuCategoryKind) {
-  return MENU_SUBCATEGORIES.filter((item) => item.kind === kind);
+export function getSubcategoriesByKind(
+  kind: MenuCategoryKind,
+  items = MENU_SUBCATEGORIES,
+) {
+  return items.filter((item) => item.kind === kind);
 }

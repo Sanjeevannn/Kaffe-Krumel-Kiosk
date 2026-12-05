@@ -34,14 +34,6 @@ async function SubcategoryDetails({ params }: SubcategoryPageProps) {
     notFound();
   }
 
-  const chip = PRODUCT_FILTER_CHIPS.find(
-    (entry) => entry.id === subcategory && entry.kind === kind,
-  );
-
-  if (!chip) {
-    notFound();
-  }
-
   return (
     <ProductListScreen
       initialKind={kind}

@@ -3,7 +3,9 @@
 import { ShoppingBag, X } from "lucide-react";
 import { ModalShell } from "@/components/common/modal-shell";
 import { formatCurrency } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import { useCartStore } from "@/stores/cart-store";
+import { useCheckoutStore } from "@/stores/checkout-store";
 import { CartLineItem } from "./cart-line-item";
 import { EmptyCartIllustration } from "./empty-cart-illustration";
 
@@ -19,6 +21,8 @@ export function CartModal({ onClose, onContinue, onProceed }: CartModalProps) {
   const updateQuantity = useCartStore((s) => s.updateQuantity);
   const removeItem = useCartStore((s) => s.removeItem);
   const subtotal = useCartStore((s) => s.getSubtotal());
+  const fulfillmentType = useCheckoutStore((s) => s.fulfillmentType);
+  const setFulfillmentType = useCheckoutStore((s) => s.setFulfillmentType);
   const isEmpty = items.length === 0;
 
   return (
@@ -88,6 +92,33 @@ export function CartModal({ onClose, onContinue, onProceed }: CartModalProps) {
             <span className="text-[18px] font-bold text-[#1a1a1a]">
               {formatCurrency(subtotal)}
             </span>
+          </div>
+
+          <div className="mt-4 grid grid-cols-2 gap-3">
+            <button
+              type="button"
+              onClick={() => setFulfillmentType("dine_in")}
+              className={cn(
+                "h-[48px] rounded-[14px] text-[15px] font-semibold transition",
+                fulfillmentType === "dine_in"
+                  ? "bg-[#00562C] text-white"
+                  : "bg-[#efebe3] text-neutral-500",
+              )}
+            >
+              Dine in
+            </button>
+            <button
+              type="button"
+              onClick={() => setFulfillmentType("takeaway")}
+              className={cn(
+                "h-[48px] rounded-[14px] text-[15px] font-semibold transition",
+                fulfillmentType === "takeaway"
+                  ? "bg-[#00562C] text-white"
+                  : "bg-[#efebe3] text-neutral-500",
+              )}
+            >
+              Takeaway
+            </button>
           </div>
 
           <div className="mt-4 grid grid-cols-2 gap-3">

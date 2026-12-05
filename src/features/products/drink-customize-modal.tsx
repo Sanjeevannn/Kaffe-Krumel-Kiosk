@@ -38,6 +38,7 @@ interface DrinkCustomizeModalProps {
     product: CatalogProduct;
     quantity: number;
     unitPrice: number;
+    sizeId?: string;
     note?: string;
     modifiers: CartItemModifier[];
   }) => void;
@@ -185,10 +186,14 @@ export function DrinkCustomizeModal({
   };
 
   const handleAdd = () => {
+    const matchedSize = product.sizes?.find(
+      (item) => item.sizeName.toLowerCase() === selectedSize.label.toLowerCase(),
+    );
     onAddToCart({
       product,
       quantity,
-      unitPrice,
+      unitPrice: matchedSize?.price || unitPrice,
+      sizeId: matchedSize?.id,
       note: selectedSize.label,
       modifiers: buildModifiers(),
     });

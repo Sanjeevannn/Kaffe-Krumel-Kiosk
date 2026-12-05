@@ -10,11 +10,12 @@ type PaymentPhase = "ready" | "processing" | "approved";
 
 interface PaymentModalProps {
   amount: number;
+  error?: string | null;
   onClose: () => void;
-  onSuccess: () => void;
+  onSuccess: () => void | Promise<void>;
 }
 
-export function PaymentModal({ amount, onClose, onSuccess }: PaymentModalProps) {
+export function PaymentModal({ amount, error, onClose, onSuccess }: PaymentModalProps) {
   const [phase, setPhase] = useState<PaymentPhase>("ready");
   const [progress, setProgress] = useState(12);
 
@@ -39,7 +40,11 @@ export function PaymentModal({ amount, onClose, onSuccess }: PaymentModalProps) 
 
   useEffect(() => {
     if (phase !== "approved") return;
-    const timer = window.setTimeout(() => onSuccess(), 1100);
+    const timer = window.setTimeout(() => {
+      void Promise.resolve(onSuccess()).catch(() => {
+        setPhase("ready");
+      });
+    }, 1100);
     return () => window.clearTimeout(timer);
   }, [phase, onSuccess]);
 
@@ -78,6 +83,11 @@ export function PaymentModal({ amount, onClose, onSuccess }: PaymentModalProps) 
           <div className="mt-5 rounded-full bg-[#e2ede1] px-6 py-2.5 text-[20px] font-bold text-[#00562C]">
             {formatCurrency(amount)}
           </div>
+          {error ? (
+            <p className="mt-4 text-center text-[15px] font-medium text-red-500">
+              {error}
+            </p>
+          ) : null}
         </div>
 
         <button

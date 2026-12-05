@@ -6,6 +6,7 @@ import { ASSETS } from "@/constants/assets";
 import { ROUTES } from "@/constants/routes";
 import { KioskHeader, OrderStepper } from "@/components/layout";
 import { KioskButton } from "@/components/common/kiosk-button";
+import { useCatalogStore } from "@/stores/catalog-store";
 import {
   useMenuStore,
   type MenuCategoryKind,
@@ -39,6 +40,8 @@ export function CategoryChooseScreen() {
   const router = useRouter();
   const selectedKind = useMenuStore((s) => s.selectedKind);
   const setSelectedKind = useMenuStore((s) => s.setSelectedKind);
+  const getSubcategories = useCatalogStore((s) => s.getSubcategories);
+  const catalogLoaded = useCatalogStore((s) => s.loaded);
 
   const selectedLabel =
     selectedKind === "drinks"
@@ -76,7 +79,11 @@ export function CategoryChooseScreen() {
               key={category.kind}
               title={category.title}
               badge={category.badge}
-              categoryCount={category.categoryCount}
+              categoryCount={
+                catalogLoaded
+                  ? getSubcategories(category.kind).length
+                  : category.categoryCount
+              }
               imageSrc={category.imageSrc}
               selected={selectedKind === category.kind}
               onSelect={() => setSelectedKind(category.kind)}

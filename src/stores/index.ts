@@ -1,5 +1,6 @@
 export { useAuthStore } from "./auth-store";
 export { useCartStore } from "./cart-store";
+export { useCatalogStore } from "./catalog-store";
 export { useCheckoutStore } from "./checkout-store";
 export type { CheckoutStep } from "./checkout-store";
 export { useKioskStore } from "./kiosk-store";

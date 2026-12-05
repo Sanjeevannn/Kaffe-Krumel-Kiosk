@@ -1,8 +1,8 @@
 "use client";
 
-import Image from "next/image";
 import { Plus } from "lucide-react";
 import { formatCurrency } from "@/lib/format";
+import { CatalogImage } from "@/lib/catalog-image";
 import type { CatalogProduct } from "@/constants/products";
 
 interface ProductCardProps {
@@ -20,10 +20,10 @@ export function ProductCard({ product, onAdd, onOpen }: ProductCardProps) {
         onClick={() => (onOpen ? onOpen(product) : onAdd(product))}
       >
         <div className="relative mx-auto aspect-square w-[78%] overflow-hidden rounded-[calc(var(--kiosk-radius)-4px)] bg-[#f3f1eb]">
-          <Image
+          <CatalogImage
             src={product.imageSrc}
             alt={product.name}
-            fill
+            fallback={product.imageSrc}
             className="object-cover"
             sizes="180px"
           />

@@ -6,6 +6,7 @@ import { ChevronLeft } from "lucide-react";
 import { ROUTES } from "@/constants/routes";
 import { getSubcategoriesByKind } from "@/constants/menu-categories";
 import { KioskHeader, OrderStepper } from "@/components/layout";
+import { useCatalogStore } from "@/stores/catalog-store";
 import {
   useMenuStore,
   type MenuCategoryKind,
@@ -24,8 +25,9 @@ export function CategoryBrowseScreen({
   const selectedKind = useMenuStore((s) => s.selectedKind);
   const setSelectedKind = useMenuStore((s) => s.setSelectedKind);
 
+  const categories = useCatalogStore((s) => s.categories);
   const activeKind = selectedKind ?? initialKind;
-  const items = getSubcategoriesByKind(activeKind);
+  const items = getSubcategoriesByKind(activeKind, categories);
 
   useEffect(() => {
     if (!selectedKind) {
